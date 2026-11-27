@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gokulavasan R</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gokulavasan R – M.E. Mechatronics student at Anna University (MIT Campus). Self-balancing robots, delta robots in SolidWorks and Webots, embedded control and full-stack software.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a dark robot-cell at night. A scroll-scrubbed simulation opens the page, then the story runs as
+   lit "chapters" of real build footage, a physics workbench of projects, and a full-bleed call to action.
+   Palette is taken from the Webots cell itself: graphite frame, amber robot arms, cyan sensor HUD. */
+:root {
+  --bg: #0c0e11;
+  --bg-2: #13171c;
+  --surface: #181d23;
+  --line: #262d36;
+  --text: #e9edf1;
+  --muted: #8e99a5;
+  --dim: #5d6670;
+  --amber: #f5a524;
+  --amber-ink: #17110a;
+  --cyan: #5cc8ff;
+  --font-display: "Archivo", "Arial Black", Arial, sans-serif;
+  --font-body: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --max: 1200px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+a { color: inherit; }
+img, video, canvas { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+::selection { background: var(--amber); color: var(--amber-ink); }
+.wrap {
+  max-width: var(--max); margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.mono { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.eyebrow { color: var(--amber); display: inline-flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+h2.big {
+  font-family: var(--font-display); font-weight: 850; font-stretch: 118%; letter-spacing: -.01em;
+  font-size: clamp(2.2rem, 5.6vw, 4.6rem); line-height: .98; margin: 14px 0 0; text-wrap: balance;
+}
+
+/* ---------- cursor ---------- */
+.cursor-ring, .cursor-dot { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100; border-radius: 50%; display: none; }
+.cursor-ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 1.5px solid var(--amber); transition: width .2s, height .2s, margin .2s, background .2s; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--amber); }
+.cursor-ring.hover { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: color-mix(in srgb, var(--amber) 14%, transparent); }
+.has-cursor .cursor-ring, .has-cursor .cursor-dot { display: block; }
+
+/* ---------- nav ---------- */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bg); }
+.nav {
+  position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 50;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 85%, transparent), transparent);
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-display); font-stretch: 112%; font-weight: 750; }
+.brand b { display: grid; place-items: center; width: 34px; height: 34px; border: 1.5px solid var(--amber); color: var(--amber); font-size: .8rem; }
+.nav nav { display: flex; gap: 26px; align-items: center; }
+.nav nav a { text-decoration: none; color: var(--muted); font-size: .92rem; }
+.nav nav a:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 999px; text-decoration: none;
+  font-weight: 600; font-size: .95rem; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer;
+  font-family: var(--font-body); transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.btn:hover { border-color: var(--text); }
+.btn.solid { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); }
+.btn.solid:hover { background: var(--text); border-color: var(--text); }
+.btn.sm { padding: 9px 16px; font-size: .85rem; }
+@media (max-width: 760px) { .nav nav a:not(.btn) { display: none; } }
+
+/* ---------- hero (scroll-scrubbed simulation) ---------- */
+.hero { position: relative; height: 330vh; }
+.hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #0c0e11; }
+.hero-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hero-stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(12,14,17,.94) 0%, rgba(12,14,17,.72) 40%, rgba(12,14,17,.18) 72%),
+    linear-gradient(to top, rgba(12,14,17,.96) 0%, rgba(12,14,17,.1) 48%),
+    rgba(12,14,17,.22);
+}
+.hero-copy { position: absolute; z-index: 2; left: 0; right: 0; bottom: 11vh; }
+.hero-copy .wrap { display: grid; gap: 18px; }
+.hero h1 {
+  font-family: var(--font-display); font-weight: 900; font-stretch: 125%; letter-spacing: -.02em;
+  font-size: clamp(2.8rem, 9vw, 7.8rem); line-height: .9; margin: 0; text-wrap: balance;
+}
+.hero h1 span { color: var(--amber); }
+.hero .lede { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: #c6ced6; max-width: 34em; margin: 0; }
+.hero .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.hud {
+  position: absolute; z-index: 2; top: calc(84px + env(safe-area-inset-top, 0px)); right: max(20px, env(safe-area-inset-right, 0px));
+  font-family: var(--font-mono); font-size: .72rem; color: var(--cyan); text-align: right; line-height: 1.8;
+  font-variant-numeric: tabular-nums; letter-spacing: .06em; text-transform: uppercase;
+  background: rgba(12,14,17,.78); backdrop-filter: blur(6px); padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+}
+.hud .rec { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff4d4d; margin-right: 6px; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.captions { position: absolute; z-index: 2; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 11vh; width: min(320px, 40vw); }
+.captions p { margin: 0; background: rgba(12,14,17,.8); backdrop-filter: blur(6px); padding: 10px 12px 10px 14px; border-radius: 0 8px 8px 0; font-family: var(--font-mono); font-size: .78rem; color: var(--text); letter-spacing: .04em; border-left: 2px solid var(--amber); padding-left: 12px; transition: opacity .35s; }
+.captions p:not(.on) { position: absolute; opacity: 0; }
+.progress { position: absolute; z-index: 2; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255,255,255,.08); }
+.progress i { display: block; height: 100%; width: 0; background: var(--amber); }
+.scrollhint { position: absolute; z-index: 2; left: 50%; bottom: 3.2vh; transform: translateX(-50%); color: var(--muted); }
+@media (max-width: 760px) {
+  .hero h1 { font-stretch: 100%; font-size: clamp(2.3rem, 10vw, 3.4rem); }
+  .captions { display: none; }
+  .hero-stage::after { background: linear-gradient(to top, rgba(12,14,17,.96) 0%, rgba(12,14,17,.7) 45%, rgba(12,14,17,.15) 75%); }
+  .hud { font-size: .64rem; }
+}
+
+/* ---------- stats ---------- */
+.stats { border-block: 1px solid var(--line); background: var(--bg-2); }
+.stats .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 30px 22px; border-right: 1px solid var(--line); min-width: 0; }
+.stat:first-child { padding-left: 0; }
+.stat:last-child { border-right: 0; }
+.stat b { display: block; font-family: var(--font-display); font-stretch: 120%; font-weight: 850; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.stat b em { font-style: normal; color: var(--amber); }
+.stat span { color: var(--muted); font-size: .92rem; display: block; margin-top: 8px; }
+@media (max-width: 760px) {
+  .stats .wrap { grid-template-columns: 1fr 1fr; }
+  .stat { padding: 22px 14px; }
+  .stat:nth-child(2) { border-right: 0; }
+  .stat:nth-child(3) { padding-left: 0; }
+  .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+}
+
+/* ---------- mission (words light up on scroll) ---------- */
+.mission { padding-block: 120px; }
+.mission p.lit {
+  font-family: var(--font-display); font-stretch: 110%; font-weight: 700; letter-spacing: -.01em;
+  font-size: clamp(1.7rem, 4.2vw, 3.4rem); line-height: 1.12; margin: 22px 0 0; max-width: 22ch; text-wrap: balance;
+}
+.lit .w { color: var(--dim); transition: color .25s; }
+.lit .w.on { color: var(--text); }
+.lit .w.hl.on { color: var(--amber); }
+
+/* ---------- chapters ---------- */
+.chapters { padding-block: 40px 40px; }
+.chapter { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; padding-block: 70px; border-top: 1px solid var(--line); }
+.chapter.flip { grid-template-columns: 1fr 1.15fr; }
+.chapter.flip .media { order: 2; }
+.media { position: relative; min-width: 0; display: grid; gap: 14px; }
+.frame { position: relative; overflow: hidden; border-radius: 14px; background: #000; border: 1px solid var(--line); }
+.frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.frame .tag { position: absolute; left: 12px; top: 12px; background: rgba(12,14,17,.75); backdrop-filter: blur(6px); padding: 5px 9px; border-radius: 6px; color: var(--text); }
+.frame .tag i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); margin-right: 7px; vertical-align: middle; }
+.ratio-wide { aspect-ratio: 16 / 9; }
+.ratio-sq { aspect-ratio: 4 / 5; max-height: 640px; }
+.pair { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; align-items: start; }
+.text { min-width: 0; }
+.text h3 { font-family: var(--font-display); font-weight: 850; font-stretch: 115%; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1; margin: 14px 0 16px; text-wrap: balance; }
+.text > p { color: var(--muted); margin: 0 0 22px; max-width: 34em; font-size: 1.04rem; }
+.spec { margin: 0 0 22px; border-top: 1px solid var(--line); }
+.spec div { display: grid; grid-template-columns: 120px 1fr; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.spec dt { color: var(--dim); font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; padding-top: 3px; }
+.spec dd { margin: 0; }
+.when { color: var(--muted); }
+@media (max-width: 900px) {
+  .chapter, .chapter.flip { grid-template-columns: 1fr; gap: 28px; padding-block: 54px; }
+  .chapter.flip .media { order: 0; }
+}
+@media (max-width: 520px) {
+  .pair { grid-template-columns: 1fr; }
+  .spec div { grid-template-columns: 92px 1fr; }
+}
+
+/* ---------- workbench (physics cards) ---------- */
+.bench-sec { padding-block: 100px 60px; }
+.bench-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+.bench-head p { color: var(--muted); margin: 0; max-width: 30em; }
+.bench {
+  position: relative; margin-top: 34px; height: 560px; border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--line); background: var(--bg-2);
+  background-image: radial-gradient(circle, rgba(255,255,255,.07) 1px, transparent 1.2px); background-size: 22px 22px;
+}
+.bench .floor { position: absolute; left: 18px; bottom: 14px; color: var(--dim); pointer-events: none; }
+.card {
+  position: absolute; left: 0; top: 0; width: 232px; padding: 0; border: 1px solid var(--line); border-radius: 14px;
+  background: var(--surface); color: var(--text); text-align: left; cursor: grab; touch-action: none; user-select: none;
+  box-shadow: 0 14px 30px rgba(0,0,0,.35); font: inherit; overflow: hidden; will-change: transform;
+}
+.card:active { cursor: grabbing; }
+.card.drag { box-shadow: 0 24px 50px rgba(0,0,0,.55); border-color: var(--amber); }
+.card .thumb { height: 104px; background: #000 center / cover no-repeat; border-bottom: 1px solid var(--line); }
+.card .thumb.none { background: linear-gradient(135deg, #1f262e, #12161b); display: grid; place-items: center; color: var(--dim); }
+.card .c-body { padding: 12px 14px 14px; display: grid; gap: 4px; }
+.card .c-body b { font-family: var(--font-display); font-stretch: 108%; font-size: 1rem; line-height: 1.2; }
+.card .c-body span { color: var(--amber); }
+.bench.static { height: auto; padding: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.bench.static .card { position: static; width: auto; transform: none !important; cursor: pointer; }
+@media (max-width: 600px) { .bench { height: 640px; } .card { width: 176px; } .card .thumb { height: 82px; } }
+
+dialog.sheet {
+  width: min(760px, calc(100vw - 32px)); max-height: calc(100svh - 48px); padding: 0; border: 1px solid var(--line); border-radius: 18px;
+  background: var(--surface); color: var(--text); overflow: auto;
+}
+dialog.sheet::backdrop { background: rgba(5,6,8,.72); backdrop-filter: blur(4px); }
+.sheet .s-media { background: #000; }
+.sheet .s-media video, .sheet .s-media img { display: block; width: 100%; max-height: 52vh; object-fit: contain; }
+.sheet .s-body { padding: 22px 24px 26px; }
+.sheet h3 { font-family: var(--font-display); font-stretch: 112%; font-weight: 850; font-size: 1.7rem; line-height: 1.05; margin: 8px 0 10px; }
+.sheet p { color: var(--muted); margin: 0 0 16px; }
+.sheet .close { position: sticky; top: 10px; float: right; margin: 10px 10px 0 0; z-index: 2; }
+.chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.chips li { font-family: var(--font-mono); font-size: .72rem; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+
+/* ---------- marquee + skills ---------- */
+.marquee { border-block: 1px solid var(--line); overflow: hidden; padding-block: 22px; background: var(--bg-2); }
+.marquee .track { display: flex; gap: 44px; width: max-content; animation: slide 38s linear infinite; }
+.marquee span { font-family: var(--font-display); font-stretch: 120%; font-weight: 800; font-size: clamp(1.3rem, 3vw, 2.1rem); color: var(--dim); white-space: nowrap; }
+.marquee span:nth-child(3n+1) { color: var(--text); }
+.marquee span:nth-child(5n+2) { color: var(--amber); }
+@keyframes slide { to { transform: translateX(-50%); } }
+.skills-sec { padding-block: 100px; }
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 34px; }
+.skill { background: var(--bg); padding: 26px 24px; min-width: 0; }
+.skill h3 { margin: 0 0 6px; font-family: var(--font-display); font-stretch: 110%; font-size: 1.12rem; }
+.skill p { margin: 0 0 14px; color: var(--muted); font-size: .94rem; }
+@media (max-width: 900px) { .skills { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .skills { grid-template-columns: 1fr; } }
+
+/* ---------- path ---------- */
+.path-sec { padding-block: 40px 110px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 34px; }
+@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
+.col h3 { margin: 0 0 18px; color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: 128px 1fr; gap: 18px; padding: 18px 0; border-top: 1px solid var(--line); }
+.steps li:last-child { border-bottom: 1px solid var(--line); }
+.steps .t { color: var(--amber); padding-top: 4px; font-variant-numeric: tabular-nums; }
+.steps b { font-family: var(--font-display); font-stretch: 108%; font-size: 1.12rem; display: block; line-height: 1.25; }
+.steps p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+.steps ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: .94rem; }
+@media (max-width: 520px) { .steps li { grid-template-columns: 1fr; gap: 6px; } }
+
+/* ---------- final CTA ---------- */
+.cta { position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+.cta video.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .3; filter: saturate(.6); }
+.cta::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, rgba(12,14,17,.55), rgba(12,14,17,.95) 75%); pointer-events: none; }
+.cta .wrap { position: relative; z-index: 2; padding-block: 120px 90px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: end; }
+.cta h2.big { font-size: clamp(2.6rem, 7vw, 6rem); }
+.cta h2 span { color: var(--amber); }
+.cta .lead { color: #c6ced6; font-size: 1.1rem; max-width: 30em; margin: 22px 0 0; }
+.contact-card { background: rgba(19,23,28,.82); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.contact-card > * { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 20px; border-bottom: 1px solid var(--line); text-decoration: none; min-width: 0; }
+.contact-card > *:last-child { border-bottom: 0; }
+.contact-card a:hover { background: rgba(255,255,255,.04); }
+.contact-card .k { color: var(--dim); }
+.contact-card .v { font-weight: 500; overflow-wrap: anywhere; text-align: right; }
+.contact-card .avail { display: block; }
+.contact-card .avail p { margin: 6px 0 0; color: var(--muted); font-size: .93rem; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3ecf8e; box-shadow: 0 0 0 4px rgba(62,207,142,.18); margin-right: 8px; }
+@media (max-width: 860px) { .cta .wrap { grid-template-columns: 1fr; padding-block: 90px 70px; } }
+footer { border-top: 1px solid var(--line); color: var(--dim); }
+footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-block: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee .track { animation: none; }
+  .hud .rec { animation: none; }
+  .lit .w { color: var(--text); }
+}
+</style>
+
+</head>
+<body>
+<div class="cursor-ring" aria-hidden="true"></div>
+<div class="cursor-dot" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>GR</b>Gokulavasan R</a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#bench">Projects</a>
+      <a href="#skills">Skills</a>
+      <a href="#path">Path</a>
+      <a class="btn solid sm" href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO: scroll drives the Webots simulation -->
+  <section class="hero" id="hero" aria-label="Introduction">
+    <div class="hero-stage">
+      <canvas id="sim" aria-label="Webots simulation of a delta robot picking parts from a conveyor, controlled by scrolling"></canvas>
+      <div class="hud" aria-hidden="true">
+        <div><span class="rec"></span>SIM · WEBOTS</div>
+        <div>Delta robot · 5-axis</div>
+        <div id="hud-t">T + 00.0 s</div>
+        <div id="hud-f">Frame 001 / 140</div>
+      </div>
+      <div class="hero-copy">
+        <div class="wrap">
+          <span class="eyebrow mono">M.E. Mechatronics · Anna University, MIT Campus</span>
+          <h1>Gokulavasan<span> R</span></h1>
+          <p class="lede">I build robots that sense, balance and move. I design them in SolidWorks, test them in simulation and write the control code that keeps them steady.</p>
+          <div class="row">
+            <a class="btn solid" href="#work">See the builds</a>
+            <a class="btn" href="#contact">Get in touch</a>
+          </div>
+        </div>
+      </div>
+      <div class="captions" aria-hidden="true">
+        <p class="on" data-at="0">Scroll to run the simulation. Every frame is from my Webots model.</p>
+        <p data-at=".34">The delta robot picks parts off a moving conveyor.</p>
+        <p data-at=".67">Parts land in the bin. Designed in SolidWorks, proven in simulation.</p>
+      </div>
+      <div class="scrollhint mono" aria-hidden="true">Scroll ↓</div>
+      <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="At a glance">
+    <div class="wrap">
+      <div class="stat"><b>3</b><span>Robotics builds in 2026</span></div>
+      <div class="stat"><b>1<em> yr</em></b><span>Professional software engineering</span></div>
+      <div class="stat"><b>7</b><span>Projects, hardware to web</span></div>
+      <div class="stat"><b>M.E.</b><span>Mechatronics, after a B.E. in Computer Science</span></div>
+    </div>
+  </section>
+
+  <section class="mission">
+    <div class="wrap">
+      <span class="eyebrow mono">Why mechatronics</span>
+      <p class="lit" id="lit">I spent a year writing software for businesses. Now I want that code to move something real: <span class="hl">motors, arms and wheels</span> that respond to sensors in milliseconds.</p>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section class="chapters" id="work">
+    <div class="wrap">
+      <span class="eyebrow mono">The builds</span>
+      <h2 class="big">Real hardware. Real footage.</h2>
+
+      <article class="chapter">
+        <div class="media">
+          <div class="frame ratio-wide">
+            <video src="media/delta-webots.mp4" poster="media/delta-webots.jpg" autoplay muted loop playsinline aria-label="Webots simulation: the delta robot moves parts from the conveyor to a bin"></video>
+            <span class="tag mono"><i></i>Webots simulation</span>
+          </div>
+          <div class="frame ratio-wide">
+            <video src="media/delta-solidworks.mp4" poster="media/delta-solidworks.jpg" autoplay muted loop playsinline aria-label="SolidWorks motion study of the 5-axis delta robot"></video>
+            <span class="tag mono"><i></i>SolidWorks motion study</span>
+          </div>
+        </div>
+        <div class="text">
+          <span class="eyebrow mono">CAD + simulation</span>
+          <h3>4 &amp; 5-axis delta robot</h3>
+          <p>Two delta robot variants for high-speed picking and packing. I modelled every part and assembly in SolidWorks, checked the motion in a motion study, then built a full pick-and-place cell in Webots.</p>
+          <dl class="spec">
+            <div><dt>CAD</dt><dd>SolidWorks parts and assemblies: motor and gearbox housings, arms, parallelogram links, end-effector</dd></div>
+            <div><dt>Validation</dt><dd>SolidWorks motion study of the arm movement and range</dd></div>
+            <div><dt>Simulation</dt><dd>Webots cell: conveyor to bin pick-and-place</dd></div>
+            <div><dt>Variants</dt><dd>4-axis and 5-axis parallel-link designs</dd></div>
+          </dl>
+          <span class="when mono">Aug – Nov 2026</span>
+        </div>
+      </article>
+
+      <article class="chapter flip">
+        <div class="media">
+          <div class="pair">
+            <div class="frame ratio-sq">
+              <video src="media/balancing-robot.mp4" poster="media/balancing-robot.jpg" autoplay muted loop playsinline aria-label="The self-balancing robot standing upright on two wheels"></video>
+              <span class="tag mono"><i></i>Prototype</span>
+            </div>
+            <div class="frame ratio-sq">
+              <video src="media/pid-tuning.mp4" poster="media/pid-tuning.jpg" autoplay muted loop playsinline aria-label="Live plot of angle, error and PID output while tuning"></video>
+              <span class="tag mono"><i></i>Live PID plot</span>
+            </div>
+          </div>
+        </div>
+        <div class="text">
+          <span class="eyebrow mono">Hardware + control</span>
+          <h3>Two-wheel self-balancing robot</h3>
+          <p>The classic inverted-pendulum problem, built and tuned on real hardware. I streamed angle, error, PID output and PWM over serial and tuned the gains while watching the plot live.</p>
+          <dl class="spec">
+            <div><dt>Controller</dt><dd>NodeMCU (ESP8266), Arduino IDE, C++</dd></div>
+            <div><dt>Sensing</dt><dd>IMU with filtered tilt angle</dd></div>
+            <div><dt>Control</dt><dd>PID loop → PWM to two geared DC motors via L298N</dd></div>
+            <div><dt>Result</dt><dd>Logged tilt stays within about ±0.5° at rest</dd></div>
+            <div><dt>Build</dt><dd>Two-deck aluminium chassis, 18650 Li-ion pack</dd></div>
+          </dl>
+          <span class="when mono">Aug – Nov 2026</span>
+        </div>
+      </article>
+
+      <article class="chapter">
+        <div class="media">
+          <div class="frame ratio-wide">
+            <video src="media/wheelchair-seat.mp4" poster="media/wheelchair-seat.jpg" autoplay muted loop playsinline aria-label="The seat stays level while the base is tilted by hand"></video>
+            <span class="tag mono"><i></i>Scale prototype</span>
+          </div>
+        </div>
+        <div class="text">
+          <span class="eyebrow mono">Assistive mechatronics</span>
+          <h3>Self-balancing wheelchair seat</h3>
+          <p>A scale prototype that keeps a wheelchair seat level when the chair climbs a ramp or crosses rough ground. Tilt the base and the seat corrects itself.</p>
+          <dl class="spec">
+            <div><dt>Controller</dt><dd>Arduino Uno</dd></div>
+            <div><dt>Sensing</dt><dd>IMU measuring base tilt</dd></div>
+            <div><dt>Actuation</dt><dd>Servo motor, closed-loop correction</dd></div>
+            <div><dt>Power</dt><dd>18650 cells through a buck converter</dd></div>
+          </dl>
+          <span class="when mono">Sep – Oct 2026</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- WORKBENCH -->
+  <section class="bench-sec" id="bench">
+    <div class="wrap">
+      <div class="bench-head">
+        <div>
+          <span class="eyebrow mono">The workbench</span>
+          <h2 class="big">Every project, on the table.</h2>
+        </div>
+        <p>Grab a card and throw it. Tap one to open it. Robots, IoT, apps and websites from 2023 to now.</p>
+      </div>
+      <div class="bench" id="benchArea">
+        <span class="floor mono">Drag · throw · tap</span>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+    <button class="btn sm close" id="sheetClose" type="button">Close</button>
+    <div class="s-media" id="sheetMedia"></div>
+    <div class="s-body">
+      <span class="eyebrow mono" id="sheetMeta"></span>
+      <h3 id="sheetTitle"></h3>
+      <p id="sheetText"></p>
+      <ul class="chips" id="sheetChips"></ul>
+      <p id="sheetLink" style="margin:18px 0 0"></p>
+    </div>
+  </dialog>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track">
+      <span>SolidWorks</span><span>Webots</span><span>PID control</span><span>ESP8266</span><span>Arduino</span><span>IMU</span><span>L298N</span><span>MATLAB</span><span>C++</span><span>Python</span><span>React</span><span>Node.js</span>
+      <span>SolidWorks</span><span>Webots</span><span>PID control</span><span>ESP8266</span><span>Arduino</span><span>IMU</span><span>L298N</span><span>MATLAB</span><span>C++</span><span>Python</span><span>React</span><span>Node.js</span>
+    </div>
+  </div>
+
+  <section class="skills-sec" id="skills">
+    <div class="wrap">
+      <span class="eyebrow mono">Toolkit</span>
+      <h2 class="big">From CAD to code.</h2>
+      <div class="skills">
+        <div class="skill"><h3>CAD &amp; simulation</h3><p>Parts, assemblies, mechanisms, motion studies and robot cells.</p><ul class="chips"><li>SolidWorks</li><li>Motion study</li><li>Webots</li><li>MATLAB</li></ul></div>
+        <div class="skill"><h3>Robotics &amp; control</h3><p>Balancing systems, PID tuning on hardware, delta robots.</p><ul class="chips"><li>PID</li><li>Sensor filtering</li><li>Parallel kinematics</li></ul></div>
+        <div class="skill"><h3>Embedded &amp; IoT</h3><p>Wiring sensors, driving motors, sending data to the cloud.</p><ul class="chips"><li>Arduino Uno</li><li>ESP8266</li><li>IMU</li><li>L298N</li><li>Servos</li></ul></div>
+        <div class="skill"><h3>Programming</h3><p>Firmware, scripts and applications.</p><ul class="chips"><li>C / C++</li><li>Python</li><li>JavaScript</li></ul></div>
+        <div class="skill"><h3>Web &amp; mobile</h3><p>A year of professional full-stack work for clients.</p><ul class="chips"><li>React.js</li><li>Node.js</li><li>REST APIs</li><li>MySQL</li><li>Flutter</li><li>WordPress</li></ul></div>
+        <div class="skill"><h3>Tools</h3><p>Version control, editors and design hand-off.</p><ul class="chips"><li>Git</li><li>VS Code</li><li>Figma</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="path-sec" id="path">
+    <div class="wrap">
+      <span class="eyebrow mono">The path</span>
+      <h2 class="big">Software first. Now machines.</h2>
+      <div class="cols">
+        <div class="col">
+          <h3 class="mono">Education</h3>
+          <ol class="steps">
+            <li><span class="t mono">2026 – now</span><div><b>M.E. Mechatronics</b><p>Anna University – Madras Institute of Technology (MIT Campus), Chennai</p></div></li>
+            <li><span class="t mono">2021 – 2025</span><div><b>B.E. Computer Science and Engineering</b><p>Vel Tech Multi Tech Engineering College, Chennai</p></div></li>
+            <li><span class="t mono">2019 – 2021</span><div><b>HSC &amp; SSLC</b><p>R.P.C. Matriculation Higher Secondary School</p></div></li>
+          </ol>
+        </div>
+        <div class="col">
+          <h3 class="mono">Experience</h3>
+          <ol class="steps">
+            <li><span class="t mono">2025 – 2026</span><div><b>Software Engineer</b><p>HECTADATA India Technology Consulting Pvt Ltd, Chennai</p>
+              <ul>
+                <li>Built responsive interfaces and reusable UI components in React.js.</li>
+                <li>Connected frontend modules to Node.js services and REST APIs.</li>
+                <li>Built and customised WordPress business websites.</li>
+                <li>Took Figma designs to production with designers.</li>
+              </ul></div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contact">
+    <video class="bg" src="media/delta-solidworks.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+    <div class="wrap">
+      <div>
+        <span class="eyebrow mono">Contact</span>
+        <h2 class="big">Let's build something <span>that moves.</span></h2>
+        <p class="lead">I'm looking for internships in robotics, automation, mechatronics product design and embedded systems. If your team builds machines, I'd like to hear from you.</p>
+      </div>
+      <div class="contact-card">
+        <div class="avail"><span><span class="dot"></span><b>Open to internships</b></span><p>Also available for freelance websites and SolidWorks CAD modelling.</p></div>
+        <div><span><span class="k mono">Email</span><br><span class="v" id="email">rkgokulavasan@gmail.com</span></span><button class="btn sm solid" id="copyBtn" type="button">Copy</button></div>
+        <a href="https://www.linkedin.com/in/gokulavasan-r-322b3037a/" target="_blank" rel="noopener"><span class="k mono">LinkedIn</span><span class="v">gokulavasan-r ↗</span></a>
+        <a href="https://github.com/Gokulavasanr" target="_blank" rel="noopener"><span class="k mono">GitHub</span><span class="v">Gokulavasanr ↗</span></a>
+        <a href="Gokulavasan-R-CV.pdf" target="_blank" rel="noopener" id="cvLink"><span class="k mono">Résumé</span><span class="v">View CV (PDF) ↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap mono"><span>© 2026 Gokulavasan R</span><span>Chennai, India</span></div></footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = window.matchMedia('(pointer: fine)').matches;
+
+  // Hide the CV link inside the Claude preview (it only works once hosted)
+  if (/claude|anthropic/.test(location.hostname)) { var cv = document.getElementById('cvLink'); if (cv) cv.hidden = true; }
+
+  /* ---------- custom cursor ---------- */
+  if (finePointer && !reduce) {
+    document.body.classList.add('has-cursor');
+    var ring = document.querySelector('.cursor-ring'), dot = document.querySelector('.cursor-dot');
+    var mx = -100, my = -100, rx = -100, ry = -100;
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; dot.style.transform = 'translate(' + mx + 'px,' + my + 'px)'; });
+    document.addEventListener('pointerover', function (e) { ring.classList.toggle('hover', !!e.target.closest('a,button,.card')); });
+    (function follow() { rx += (mx - rx) * .18; ry += (my - ry) * .18; ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px)'; requestAnimationFrame(follow); })();
+  }
+
+  /* ---------- hero: scroll-scrubbed frames ---------- */
+  var N = 140, frames = new Array(N), canvas = document.getElementById('sim'), ctx = canvas.getContext('2d');
+  var hero = document.getElementById('hero'), prog = document.getElementById('prog');
+  var hudT = document.getElementById('hud-t'), hudF = document.getElementById('hud-f');
+  var caps = [].slice.call(document.querySelectorAll('.captions p'));
+  var current = -1;
+  function src(i) { return 'media/hero/f' + String(i + 1).padStart(3, '0') + '.webp'; }
+  function load(i) {
+    if (frames[i]) return frames[i];
+    var im = new Image(); im.decoding = 'async'; im.src = src(i); frames[i] = im;
+    im.onload = function () { if (i === targetIndex()) draw(i, true); };
+    return im;
+  }
+  function sizeCanvas() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), r = canvas.getBoundingClientRect();
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); current = -1; update();
+  }
+  function progress() {
+    var top = hero.getBoundingClientRect().top, span = hero.offsetHeight - window.innerHeight;
+    return Math.min(1, Math.max(0, -top / span));
+  }
+  function targetIndex() { return Math.round(progress() * (N - 1)); }
+  function draw(i, force) {
+    var im = frames[i];
+    if (!im || !im.complete || !im.naturalWidth) { // fall back to nearest loaded frame below
+      for (var k = i; k >= 0; k--) { if (frames[k] && frames[k].complete && frames[k].naturalWidth) { im = frames[k]; break; } }
+      if (!im || !im.naturalWidth) return;
+    }
+    if (i === current && !force) return;
+    current = i;
+    var W = canvas.width, H = canvas.height, s = Math.max(W / im.naturalWidth, H / im.naturalHeight);
+    var w = im.naturalWidth * s, h = im.naturalHeight * s;
+    // on wide screens shift the robot to the right so the name has room
+    var x = W > H * 1.2 ? (W - w) / 2 + W * 0.12 : (W - w) / 2;
+    ctx.fillStyle = '#0c0e11'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(im, x, (H - h) / 2, w, h);
+  }
+  function update() {
+    var p = progress(), i = Math.round(p * (N - 1));
+    load(i); draw(i);
+    prog.style.width = (p * 100).toFixed(1) + '%';
+    hudT.textContent = 'T + ' + (i / 10).toFixed(1).padStart(4, '0') + ' s';
+    hudF.textContent = 'Frame ' + String(i + 1).padStart(3, '0') + ' / ' + N;
+    var on = 0; caps.forEach(function (c, k) { if (p >= parseFloat(c.dataset.at)) on = k; });
+    caps.forEach(function (c, k) { c.classList.toggle('on', k === on); });
+  }
+  load(0).onload = function () { draw(0, true); };
+  // preload the rest in order, a few at a time
+  (function preload(i) { if (i >= N) return; var im = load(i); var next = function () { preload(i + 1); }; if (im.complete) next(); else { im.addEventListener('load', next); im.addEventListener('error', next); } })(1);
+  var ticking = false;
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); } }, { passive: true });
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+
+  /* ---------- mission words light up ---------- */
+  var lit = document.getElementById('lit');
+  (function split(node) {
+    [].slice.call(node.childNodes).forEach(function (n) {
+      if (n.nodeType === 3) {
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function (t) {
+          if (!t) return;
+          if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+          var s = document.createElement('span'); s.className = 'w' + (node.classList && node.classList.contains('hl') ? ' hl' : ''); s.textContent = t; frag.appendChild(s);
+        });
+        n.parentNode.replaceChild(frag, n);
+      } else if (n.nodeType === 1) split(n);
+    });
+  })(lit);
+  var words = [].slice.call(lit.querySelectorAll('.w'));
+  function lightWords() {
+    var r = lit.getBoundingClientRect(), vh = window.innerHeight;
+    var p = reduce ? 1 : Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+    var n = Math.round(p * words.length);
+    words.forEach(function (w, k) { w.classList.toggle('on', k < n); });
+  }
+  window.addEventListener('scroll', lightWords, { passive: true }); lightWords();
+
+  /* ---------- pause offscreen videos ---------- */
+  if ('IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var v = e.target; if (reduce) return; if (e.isIntersecting) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else v.pause(); });
+    }, { threshold: .15 });
+    document.querySelectorAll('video').forEach(function (v) { vio.observe(v); });
+  }
+  if (reduce) document.querySelectorAll('video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); if (!v.classList.contains('bg')) v.controls = true; });
+
+  /* ---------- workbench physics ---------- */
+  var projects = [
+    { t: 'Delta robot, 4 & 5-axis', m: 'CAD + simulation · 2026', img: 'media/delta-webots.jpg', vid: 'media/delta-webots.mp4',
+      d: 'Two delta robot variants for high-speed pick-and-pack. Modelled in SolidWorks, checked with a motion study, and simulated in a Webots cell that moves parts from a conveyor into a bin.', c: ['SolidWorks', 'Motion study', 'Webots'] },
+    { t: 'Self-balancing robot', m: 'Hardware + control · 2026', img: 'media/balancing-robot.jpg', vid: 'media/balancing-robot.mp4',
+      d: 'Two-wheel inverted pendulum on a NodeMCU (ESP8266). Filtered IMU angle feeds a PID loop that drives two geared DC motors through an L298N. Gains tuned from live serial plots.', c: ['ESP8266', 'IMU', 'PID', 'L298N'] },
+    { t: 'Self-balancing wheelchair seat', m: 'Assistive · 2026', img: 'media/wheelchair-seat.jpg', vid: 'media/wheelchair-seat.mp4',
+      d: 'Scale prototype that keeps a wheelchair seat level on slopes. An IMU measures base tilt and an Arduino Uno drives a servo to correct the seat in real time.', c: ['Arduino Uno', 'IMU', 'Servo'] },
+    { t: 'IoT smart street lighting', m: 'B.E. project · 2024–25', icon: 'IoT',
+      d: 'Arduino-based street lights that switch automatically based on ambient conditions, with sensor data monitored in real time. Saves energy and removes manual switching.', c: ['Arduino', 'Sensors', 'IoT'] },
+    { t: 'Container inspection app', m: 'Industry · 2023–24', icon: 'App',
+      d: 'Mobile app for a container yard: automated photo capture, server upload and organised IN/OUT records. Cut manual documentation errors.', c: ['Flutter', 'REST APIs', 'MySQL'] },
+    { t: 'Healthcare chatbot', m: 'B.E. project · 2024', icon: 'Py',
+      d: 'Python chatbot that explains medical information in simple terms for rural users and encourages self-care.', c: ['Python', 'Chatbot'] },
+    { t: 'Container yard website', m: 'Client site · 2023', icon: 'Web', link: 'http://sarvamangala.in/',
+      d: 'Business website for a container yard covering storage, transport and maintenance services, with an enquiry form and facility gallery.', c: ['Web design', 'WordPress'] }
+  ];
+  var area = document.getElementById('benchArea'), cards = [];
+  projects.forEach(function (p, k) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'card';
+    b.innerHTML = (p.img ? '<div class="thumb" style="background-image:url(' + p.img + ')"></div>' : '<div class="thumb none mono">' + p.icon + '</div>') +
+      '<div class="c-body"><span class="mono">' + p.m + '</span><b>' + p.t + '</b></div>';
+    b.setAttribute('aria-label', p.t + ', open details');
+    area.appendChild(b);
+    cards.push({ el: b, p: p, x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, rot: (Math.random() - .5) * 10, vr: 0, drag: false });
+  });
+
+  var sheet = document.getElementById('sheet');
+  function openSheet(p) {
+    var m = document.getElementById('sheetMedia');
+    m.innerHTML = p.vid ? '<video src="' + p.vid + '" autoplay muted loop playsinline controls></video>' : '';
+    m.hidden = !p.vid;
+    document.getElementById('sheetMeta').textContent = p.m;
+    document.getElementById('sheetTitle').textContent = p.t;
+    document.getElementById('sheetText').textContent = p.d;
+    document.getElementById('sheetChips').innerHTML = p.c.map(function (c) { return '<li>' + c + '</li>'; }).join('');
+    document.getElementById('sheetLink').innerHTML = p.link ? '<a class="btn solid sm" href="' + p.link + '" target="_blank" rel="noopener">Visit the live site ↗</a>' : '';
+    if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+  }
+  function closeSheet() { document.getElementById('sheetMedia').innerHTML = ''; if (sheet.close) sheet.close(); else sheet.removeAttribute('open'); }
+  document.getElementById('sheetClose').addEventListener('click', closeSheet);
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  sheet.addEventListener('close', function () { document.getElementById('sheetMedia').innerHTML = ''; });
+
+  if (reduce) {
+    area.classList.add('static');
+    cards.forEach(function (c) { c.el.addEventListener('click', function () { openSheet(c.p); }); });
+  } else {
+    var W = 0, H = 0, running = false, visible = false, inited = false;
+    function measure() {
+      W = area.clientWidth; H = area.clientHeight;
+      cards.forEach(function (c) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; c.x = Math.min(c.x, W - c.w); c.y = Math.min(c.y, H - c.h); });
+    }
+    function scatter() {
+      measure();
+      var cols = Math.max(1, Math.floor(W / (cards[0].w + 16)));
+      cards.forEach(function (c, k) {
+        var col = k % cols, row = Math.floor(k / cols);
+        c.x = Math.min(W - c.w, 16 + col * (W - c.w - 32) / Math.max(1, cols - 1) + (Math.random() - .5) * 30);
+        c.y = Math.min(H - c.h - 10, 20 + row * (c.h * .75) + (Math.random() - .5) * 30);
+        c.vx = (Math.random() - .5) * 14; c.vy = -Math.random() * 8;
+        c.vr = (Math.random() - .5) * 2;
+      });
+      inited = true; kick();
+    }
+    function render(c) { c.el.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px) rotate(' + c.rot.toFixed(2) + 'deg)'; }
+    function step() {
+      var moving = false;
+      cards.forEach(function (c) {
+        if (!c.drag) {
+          c.vy += 0.55; // gravity toward the floor
+          c.vx *= 0.985; c.vy *= 0.985; c.vr *= 0.96;
+          c.x += c.vx; c.y += c.vy; c.rot += c.vr;
+          if (c.x < 0) { c.x = 0; c.vx = -c.vx * .6; c.vr += c.vy * .05; }
+          if (c.x > W - c.w) { c.x = W - c.w; c.vx = -c.vx * .6; c.vr -= c.vy * .05; }
+          if (c.y < 0) { c.y = 0; c.vy = -c.vy * .6; }
+          if (c.y > H - c.h) { c.y = H - c.h; c.vy = -c.vy * .45; c.vx *= .88; c.vr *= .7; if (Math.abs(c.vy) < 1) c.vy = 0; }
+          c.rot = Math.max(-14, Math.min(14, c.rot));
+          if (Math.abs(c.vx) > .05 || Math.abs(c.vy) > .05 || c.y < H - c.h - .5) moving = true;
+        } else moving = true;
+        render(c);
+      });
+      // simple card-card push so they pile instead of overlapping completely
+      for (var i = 0; i < cards.length; i++) for (var j = i + 1; j < cards.length; j++) {
+        var a = cards[i], b = cards[j];
+        var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (ox > 0 && oy > 0) {
+          if (oy < ox) { var s = oy / 2 * (a.y < b.y ? -1 : 1); if (!a.drag) a.y += s * (b.drag ? 2 : 1); if (!b.drag) b.y -= s * (a.drag ? 2 : 1); var t = a.vy; if (!a.drag && !b.drag) { a.vy = b.vy * .5; b.vy = t * .5; } }
+          else { var s2 = ox / 2 * (a.x < b.x ? -1 : 1); if (!a.drag) a.x += s2 * (b.drag ? 2 : 1); if (!b.drag) b.x -= s2 * (a.drag ? 2 : 1); var t2 = a.vx; if (!a.drag && !b.drag) { a.vx = b.vx * .6; b.vx = t2 * .6; } }
+          moving = true;
+        }
+      }
+      if (moving && visible) requestAnimationFrame(step); else running = false;
+    }
+    function kick() { if (!running && visible) { running = true; requestAnimationFrame(step); } }
+    cards.forEach(function (c) {
+      var sx, sy, lx, ly, lt, moved;
+      c.el.addEventListener('pointerdown', function (e) {
+        c.el.setPointerCapture(e.pointerId); c.drag = true; moved = 0; c.el.classList.add('drag');
+        c.el.style.zIndex = 10 + (++window.__z || (window.__z = 1));
+        sx = e.clientX - c.x; sy = e.clientY - c.y; lx = e.clientX; ly = e.clientY; lt = performance.now(); c.vx = c.vy = 0; kick();
+      });
+      c.el.addEventListener('pointermove', function (e) {
+        if (!c.drag) return;
+        var now = performance.now(), dt = Math.max(1, now - lt);
+        c.vx = (e.clientX - lx) / dt * 16; c.vy = (e.clientY - ly) / dt * 16;
+        moved += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
+        lx = e.clientX; ly = e.clientY; lt = now;
+        c.x = Math.max(0, Math.min(W - c.w, e.clientX - sx)); c.y = Math.max(0, Math.min(H - c.h, e.clientY - sy));
+        c.rot = Math.max(-14, Math.min(14, c.vx * .8));
+      });
+      function end() { if (!c.drag) return; c.drag = false; c.el.classList.remove('drag'); if (moved < 6) { c.vx = c.vy = 0; openSheet(c.p); } kick(); }
+      c.el.addEventListener('pointerup', end); c.el.addEventListener('pointercancel', end);
+      c.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSheet(c.p); } });
+    });
+    // place cards immediately in a resting row so the bench is complete before it is seen
+    measure();
+    cards.forEach(function (c, k) { var per = Math.max(1, Math.floor(W / (c.w * .62))); c.x = Math.min(W - c.w, 14 + (k % per) * c.w * .6); c.y = H - c.h - Math.floor(k / per) * c.h * .7; c.rot = (k % 2 ? 1 : -1) * (3 + k); render(c); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible && !inited) scatter(); else kick();
+      }, { threshold: .3 }).observe(area);
+    } else { visible = true; scatter(); }
+    window.addEventListener('resize', function () { measure(); kick(); });
+  }
+
+  /* ---------- copy email ---------- */
+  var btn = document.getElementById('copyBtn');
+  btn.addEventListener('click', function () {
+    var el = document.getElementById('email'), text = el.textContent;
+    var done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); };
+    var fallback = function () { var r = document.createRange(); r.selectNodeContents(el); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Selected'; };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+})();
+</script>
+
+</body>
+</html>
